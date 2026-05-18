@@ -103,7 +103,7 @@ class TestConsoleShow(unittest.TestCase):
             run_cmd("show Foo"), "** class doesn't exist **\n")
 
     def test_show_missing_id(self):
-        """show with a valid class but no id must print the missing-id error."""
+        """show with no id must print the missing-id error."""
         self.assertEqual(
             run_cmd("show BaseModel"), "** instance id missing **\n")
 
