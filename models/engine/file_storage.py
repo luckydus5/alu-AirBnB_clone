@@ -1,11 +1,10 @@
 #!/usr/bin/python3
 """Defines the FileStorage class for JSON-file-backed object persistence."""
 import json
-import os
 
 
 class FileStorage:
-    """Serialize instances to a JSON file and deserialize them back.
+    """Serializes instances to a JSON file and deserializes them back.
 
     Private class attributes:
         __file_path: path to the JSON file where objects are persisted.
@@ -16,26 +15,27 @@ class FileStorage:
     __objects = {}
 
     def all(self):
-        """Return the dictionary of all stored objects."""
+        """Return the dictionary __objects."""
         return FileStorage.__objects
 
     def new(self, obj):
-        """Register ``obj`` in __objects using the key ``<class name>.id``."""
-        key = "{}.{}".format(type(obj).__name__, obj.id)
+        """Set in __objects the obj with key <obj class name>.id."""
+        key = "{}.{}".format(obj.__class__.__name__, obj.id)
         FileStorage.__objects[key] = obj
 
     def save(self):
-        """Serialize __objects to the JSON file at __file_path."""
-        serializable = {
-            key: obj.to_dict() for key, obj in FileStorage.__objects.items()
-        }
+        """Serialize __objects to the JSON file (path: __file_path)."""
+        serializable = {}
+        for key, obj in FileStorage.__objects.items():
+            serializable[key] = obj.to_dict()
         with open(FileStorage.__file_path, "w", encoding="utf-8") as f:
             json.dump(serializable, f)
 
     def reload(self):
-        """Deserialize the JSON file to __objects if the file exists."""
-        if not os.path.exists(FileStorage.__file_path):
-            return
+        """Deserialize the JSON file to __objects, if the file exists.
+
+        If the JSON file does not exist, do nothing and raise no exception.
+        """
         from models.base_model import BaseModel
         from models.user import User
         from models.state import State
@@ -56,11 +56,9 @@ class FileStorage:
         try:
             with open(FileStorage.__file_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-        except (OSError, json.JSONDecodeError):
+        except FileNotFoundError:
             return
         for key, value in data.items():
             cls_name = value.get("__class__")
-            cls = classes.get(cls_name)
-            if cls is None:
-                continue
-            FileStorage.__objects[key] = cls(**value)
+            if cls_name in classes:
+                FileStorage.__objects[key] = classes[cls_name](**value)

@@ -32,7 +32,7 @@ class BaseModel:
     def __str__(self):
         """Return the string representation of the BaseModel instance."""
         return "[{}] ({}) {}".format(
-            type(self).__name__, self.id, self.__dict__)
+            self.__class__.__name__, self.id, self.__dict__)
 
     def save(self):
         """Update updated_at to the current datetime and persist storage."""
@@ -47,7 +47,7 @@ class BaseModel:
         created_at and updated_at to ISO format strings.
         """
         result = self.__dict__.copy()
-        result["__class__"] = type(self).__name__
+        result["__class__"] = self.__class__.__name__
         if isinstance(result.get("created_at"), datetime):
             result["created_at"] = self.created_at.isoformat()
         if isinstance(result.get("updated_at"), datetime):
